@@ -18,7 +18,7 @@ interface OverviewSectionRow {
 interface OverviewSectionProps {
   title: string;
   subtitle: React.ReactNode;
-  action: React.ReactNode;
+  action?: React.ReactNode;
   rows: OverviewSectionRow[];
 }
 
@@ -46,6 +46,11 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       paddingSize="none"
       role="region"
       aria-label={title}
+      // The page lays sections out in `1fr` grid columns, whose minimum is the content's width:
+      // without this, a long line that doesn't wrap widens its column and squeezes the other section.
+      css={css`
+        min-inline-size: 0;
+      `}
     >
       <EuiFlexGroup
         alignItems="center"
@@ -59,10 +64,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <EuiTitle size="xs">
             <h2>{title}</h2>
           </EuiTitle>
-          <div css={css`
-            margin-top: ${euiTheme.size.xs};
-          `}>
-          {subtitle}
+          <div
+            css={css`
+              margin-top: ${euiTheme.size.xs};
+            `}
+          >
+            {subtitle}
           </div>
         </EuiFlexItem>
         {action ? <EuiFlexItem grow={false}>{action}</EuiFlexItem> : null}

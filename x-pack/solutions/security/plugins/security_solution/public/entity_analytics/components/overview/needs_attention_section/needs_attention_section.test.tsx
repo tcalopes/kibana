@@ -11,7 +11,7 @@ import { SecurityPageName } from '../../../../app/types';
 import { TestProviders } from '../../../../common/mock';
 import type { TimeRange } from '../../../../../common/entity_analytics/home/constants';
 import * as tileHooks from '../../home/needs_attention_tiles/hooks';
-import { useNeedsAttentionAccess } from '../../needs_attention/use_needs_attention_access';
+import type { ReadAccess } from '../../home/entities_grid';
 import { NeedsAttentionSection } from './needs_attention_section';
 
 const mockNavigate = jest.fn();
@@ -28,9 +28,6 @@ jest.mock('@kbn/security-solution-navigation/links', () => ({
     }),
 }));
 jest.mock('../../../../common/hooks/use_space_id', () => ({ useSpaceId: () => 'default' }));
-jest.mock('../../needs_attention/use_needs_attention_access', () => ({
-  useNeedsAttentionAccess: jest.fn(),
-}));
 jest.mock('../../home/needs_attention_tiles/hooks', () => ({
   useAlertBasedTiles: jest.fn(),
   useAlertBasedTilesDelta: jest.fn(),
@@ -83,10 +80,10 @@ const DEFAULT_SIGNALS: Signals = {
   newlyHighCritical: signal(['e']),
 };
 
-const mockAccess = (access: { alerts?: boolean; anomalies?: boolean; risk?: boolean } = {}) => {
-  (useNeedsAttentionAccess as jest.Mock).mockReturnValue({
-    readAccess: { alerts: true, anomalies: true, risk: true, cases: true, ...access },
-  });
+let readAccess: ReadAccess;
+
+const setAccess = (access: ReadAccess = {}) => {
+  readAccess = { alerts: true, anomalies: true, risk: true, cases: true, ...access };
 };
 
 const mockSignals = (overrides: Partial<Signals> = {}) => {
@@ -150,7 +147,7 @@ const mockSignals = (overrides: Partial<Signals> = {}) => {
 const renderSection = (timeRange: TimeRange = '24h') =>
   render(
     <TestProviders>
-      <NeedsAttentionSection timeRange={timeRange} />
+      <NeedsAttentionSection timeRange={timeRange} readAccess={readAccess} />
     </TestProviders>
   );
 
@@ -163,7 +160,7 @@ const getRow = (title: string) => {
 describe('NeedsAttentionSection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockAccess();
+    setAccess();
     mockSignals();
   });
 
@@ -255,7 +252,7 @@ describe('NeedsAttentionSection', () => {
 
   describe('signals that can not be counted', () => {
     it('says which access is missing on exactly those rows, and counts only the other signals', () => {
-      mockAccess({ anomalies: false });
+      setAccess({ anomalies: false });
       mockSignals({ anomalies: signal([], new Error('skipped')) });
       renderSection();
 
@@ -283,7 +280,7 @@ describe('NeedsAttentionSection', () => {
     });
 
     it('does not claim a count when no signal could be counted', () => {
-      mockAccess({ alerts: false, anomalies: false, risk: false });
+      setAccess({ alerts: false, anomalies: false, risk: false });
       mockSignals({
         severe: signal([], new Error('x')),
         watchlisted: signal([], new Error('x')),
