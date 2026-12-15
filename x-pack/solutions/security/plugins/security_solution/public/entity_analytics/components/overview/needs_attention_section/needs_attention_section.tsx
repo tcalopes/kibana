@@ -82,13 +82,13 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({ ti
   const getLinkProps = useGetLinkProps();
   const { readAccess } = useNeedsAttentionAccess();
   const { cards, tileEntityIds } = useNeedsAttentionSignals({
+    page: 'overview',
     spaceId: spaceId ?? 'default',
     timeRange,
     entityFilters: EMPTY_ENTITY_FILTERS,
     readAccess,
     skip: !spaceId,
     withTrends: false,
-    reportLoadTelemetry: false,
   });
 
   const getAllEntitiesLink = (params: Record<string, string>) =>
