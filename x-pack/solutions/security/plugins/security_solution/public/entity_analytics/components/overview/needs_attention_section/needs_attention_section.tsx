@@ -18,8 +18,12 @@ import { useSpaceId } from '../../../../common/hooks/use_space_id';
 import { EMPTY_ENTITY_FILTERS } from '../../home/entities_grid/common';
 import { ENTITY_ANALYTICS_URL_PARAMS } from '../../home/entities_grid/hooks/use_entity_analytics_url_state';
 import type { ReadAccess } from '../../home/entities_grid';
+import { FLYOUT_ORIGIN } from '../../../../common/lib/telemetry';
+import { getEntityAnalyticsOverviewScopeId } from '../../../common/scope_time_ranges';
+import { useOpenEntitiesInGraph } from '../../home/entities_grid/hooks/use_open_entities_in_graph';
 import { useNeedsAttentionSignals } from '../../needs_attention/use_needs_attention_signals';
 import { OverviewSection } from '../overview_section';
+import { useCanOpenOverviewGraph } from '../use_can_open_overview_graph';
 import { NeedsAttentionRow } from './needs_attention_row';
 import type { SignalStatus } from './needs_attention_row';
 
@@ -100,6 +104,12 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
     withTrends: false,
   });
 
+  const openInGraph = useOpenEntitiesInGraph({
+    scopeId: getEntityAnalyticsOverviewScopeId(timeRange),
+    origin: FLYOUT_ORIGIN.ENTITY_ANALYTICS_OVERVIEW,
+  });
+  const canOpenGraph = useCanOpenOverviewGraph();
+
   const getAllEntitiesLink = (params: Record<string, string>) =>
     getLinkProps({
       id: SecurityPageName.entityAnalyticsHomePage,
@@ -117,12 +127,12 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
         summary.status === 'pending' ? (
           <EuiSkeletonRectangle
             width={220}
-            height={16}
+            height={14}
             borderRadius="m"
             contentAriaLabel={SUMMARY_SKELETON_LABEL}
           />
         ) : (
-          <EuiText size="s" color="subdued">
+          <EuiText size="xs" color="subdued">
             {summaryText}
           </EuiText>
         )
@@ -160,6 +170,16 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
               hasEntities={hasEntities}
               timeRange={timeRange}
               linkProps={linkProps}
+              onInvestigateInGraph={
+                canOpenGraph
+                  ? () =>
+                      openInGraph({
+                        entityIds: tileEntityIds[card.id],
+                        label: card.title,
+                        entryPoint: 'overview_needs_attention',
+                      })
+                  : undefined
+              }
             />
           ),
         };

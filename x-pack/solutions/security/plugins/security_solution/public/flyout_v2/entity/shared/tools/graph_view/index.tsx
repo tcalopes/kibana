@@ -38,19 +38,23 @@ import {
 const TITLE = ENTITY_GRAPH_VIEW_TITLE;
 
 export interface GraphViewProps {
-  /** Entity Store v2 id (`entity.id`) to center the graph on. */
-  entityId: string;
+  /** Entity Store v2 ids (`entity.id`) to center the graph on. */
+  entityIds: string[];
   /** Scope id for the graph and the flyouts it opens. */
   scopeId: string;
-  /** Display name of the originating entity (shown in the tool header). */
-  entityName: string;
+  /** Shown in the tool header: the name of the entity, or a label for a graph of several entities. */
+  label: string;
   /** Opens an entity flyout when an entity node is clicked. */
   onShowEntity: (params: {
     engineType: string | undefined;
     entityId: string;
     entityName: string | undefined;
   }) => void;
-  /** Opens the originating entity flyout as a child (via the header title button). */
+  /**
+   * Opens the originating entity flyout as a child (via the header title button). Only for a graph
+   * of a single entity: a graph of several has no one originating entity, so callers leave it out
+   * and the title is plain text.
+   */
   onShowOriginatingEntity?: () => void;
   /**
    * Where the user opened the graph from, for telemetry. `undefined` is for a view that was not
@@ -66,9 +70,9 @@ export interface GraphViewProps {
  */
 export const GraphView = memo(
   ({
-    entityId,
+    entityIds,
     scopeId,
-    entityName,
+    label,
     onShowEntity,
     onShowOriginatingEntity,
     entryPoint,
@@ -141,7 +145,7 @@ export const GraphView = memo(
           <ToolsFlyoutHeader
             title={TITLE}
             onTitleClick={onShowOriginatingEntity}
-            label={entityName}
+            label={label}
             iconType="graphApp"
           />
         </EuiFlyoutHeader>
@@ -149,7 +153,7 @@ export const GraphView = memo(
           <GraphVisualization
             mode="entity"
             scopeId={scopeId}
-            entityId={entityId}
+            entityIds={entityIds}
             entryPoint={entryPoint}
             onShowDocument={onShowDocument}
             onShowEntity={onShowEntity}
