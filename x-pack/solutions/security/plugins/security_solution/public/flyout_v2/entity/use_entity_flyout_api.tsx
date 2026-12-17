@@ -837,19 +837,19 @@ export const useEntityFlyoutApi = (): EntityFlyoutApi => {
   );
   const openEntityGraphView = useCallback(
     ({ title, origin, flyoutType, ...props }: OpenEntityGraphViewParams) => {
-      const { entityId, scopeId, entityName } = props;
+      const { entityIds, scopeId, label } = props;
       writeOnOpen({
         kind: FLYOUT_DESCRIPTOR_KIND.entityGraphView,
-        entityId,
+        entityIds,
         scopeId,
-        entityName,
+        label,
         entityType: flyoutType as string | undefined,
       });
       const onClose = buildOnClose(null);
       open(
         <GraphView {...props} />,
         {
-          ...toolProperties(title ?? formatFlyoutTitle(ENTITY_GRAPH_VIEW_TITLE, entityName)),
+          ...toolProperties(title ?? formatFlyoutTitle(ENTITY_GRAPH_VIEW_TITLE, label)),
           onClose,
         },
         {

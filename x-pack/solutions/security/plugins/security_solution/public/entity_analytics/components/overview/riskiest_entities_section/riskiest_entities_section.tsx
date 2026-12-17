@@ -7,6 +7,7 @@
 
 import React, { useMemo } from 'react';
 import {
+  EuiButton,
   EuiFlexGroup,
   EuiFlexItem,
   EuiIcon,
@@ -20,6 +21,8 @@ import { EntityType } from '../../../../../common/entity_analytics/types';
 import type { TimeRange } from '../../../../../common/entity_analytics/home/constants';
 import { useGetWatchlists } from '../../../api/hooks/use_get_watchlists';
 import { FLYOUT_ORIGIN } from '../../../../common/lib/telemetry';
+import { useOpenEntitiesInGraph } from '../../home/entities_grid/hooks/use_open_entities_in_graph';
+import { useCanOpenOverviewGraph } from '../use_can_open_overview_graph';
 import { getEntityAnalyticsOverviewScopeId } from '../../../common/scope_time_ranges';
 import {
   ENTITY_TYPE_FIELD,
@@ -32,7 +35,7 @@ import type { ReadAccess, Row } from '../../home/entities_grid';
 import { CRITICALITY_FIELD } from '../../home/entities_grid/common';
 import { useEntityGridData } from '../../home/entities_grid/hooks/use_entity_grid_data';
 import type { UseEntityGridDataOptions } from '../../home/entities_grid/hooks/use_entity_grid_context';
-import { useEntityRowActions } from '../../home/entities_grid/hooks/use_entity_row_actions';
+import { getRowEntity, useEntityRowActions } from '../../home/entities_grid/hooks/use_entity_row_actions';
 import { ALERT_COUNT_FIELD } from '../../home/entities_grid/queries/alerts';
 import { buildEntityFiltersExpression } from '../../home/entities_grid/queries/entity_filters';
 import { WATCHLISTS_FIELD } from '../../home/entities_grid/queries/resolved_entities';
@@ -66,6 +69,11 @@ const StatusMessage: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </EuiText>
     </EuiFlexItem>
   </EuiFlexGroup>
+);
+
+const INVESTIGATE_IN_RISK_GRAPH = i18n.translate(
+  'xpack.securitySolution.entityAnalytics.overview.riskiestEntities.investigateAllInRiskGraph',
+  { defaultMessage: 'Investigate in risk graph' }
 );
 
 const SHOWN_ENTITIES = 6;
@@ -115,10 +123,16 @@ export const RiskiestEntitiesSection: React.FC<RiskiestEntitiesSectionProps> = (
   readAccess,
 }) => {
   const { data: watchlists } = useGetWatchlists();
+  const scopeId = getEntityAnalyticsOverviewScopeId(timeRange);
   const { openEntity, investigateEntityInTimeline } = useEntityRowActions({
-    scopeId: getEntityAnalyticsOverviewScopeId(timeRange),
+    scopeId,
     origin: FLYOUT_ORIGIN.ENTITY_ANALYTICS_OVERVIEW,
   });
+  const openInGraph = useOpenEntitiesInGraph({
+    scopeId,
+    origin: FLYOUT_ORIGIN.ENTITY_ANALYTICS_OVERVIEW,
+  });
+  const canOpenGraph = useCanOpenOverviewGraph();
 
   const canReadRisk = readAccess.risk === true;
   const canReadAlerts = readAccess.alerts === true;
@@ -154,10 +168,12 @@ export const RiskiestEntitiesSection: React.FC<RiskiestEntitiesSectionProps> = (
     hasError: loadState.hasError,
   });
 
+  const graphEntities = rows.flatMap((row) => getRowEntity(row) ?? []);
+
   const getSubtitle = () => {
     if (total != null) {
       return (
-        <EuiText size="s" color="subdued">
+        <EuiText size="xs" color="subdued">
           <FormattedMessage
             id="xpack.securitySolution.entityAnalytics.overview.riskiestEntities.summary"
             defaultMessage="In total, {formattedCount} {count, plural, one {entity has} other {entities have}} critical or high risk"
@@ -170,7 +186,7 @@ export const RiskiestEntitiesSection: React.FC<RiskiestEntitiesSectionProps> = (
       return (
         <EuiSkeletonRectangle
           width={220}
-          height={16}
+          height={14}
           borderRadius="m"
           contentAriaLabel={ENTITY_COUNT_SKELETON_LABEL}
         />
@@ -250,6 +266,17 @@ export const RiskiestEntitiesSection: React.FC<RiskiestEntitiesSectionProps> = (
             onInvestigateInTimeline={
               investigateEntityInTimeline && (() => investigateEntityInTimeline(row))
             }
+            onOpenInGraph={
+              canOpenGraph
+                ? () =>
+                    openInGraph({
+                      entityIds: [id],
+                      label: name,
+                      entryPoint: 'overview_riskiest_entities',
+                      originatingEntity: { entityType: rawType },
+                    })
+                : undefined
+            }
           />
         ),
       };
@@ -257,6 +284,28 @@ export const RiskiestEntitiesSection: React.FC<RiskiestEntitiesSectionProps> = (
   };
 
   return (
-    <OverviewSection title={RISKIEST_ENTITIES_TITLE} subtitle={getSubtitle()} rows={getRows()} />
+    <OverviewSection
+      title={RISKIEST_ENTITIES_TITLE}
+      subtitle={getSubtitle()}
+      action={
+        canOpenGraph && graphEntities.length > 0 ? (
+          <EuiButton
+            size="s"
+            color="text"
+            iconType="graphApp"
+            onClick={() =>
+              openInGraph({
+                entityIds: graphEntities.map(({ entityId }) => entityId),
+                label: RISKIEST_ENTITIES_TITLE,
+                entryPoint: 'overview_riskiest_entities',
+              })
+            }
+          >
+            {INVESTIGATE_IN_RISK_GRAPH}
+          </EuiButton>
+        ) : undefined
+      }
+      rows={getRows()}
+    />
   );
 };

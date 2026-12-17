@@ -29,9 +29,9 @@ const renderGraphView = (scopeId: string, entryPoint: GraphViewProps['entryPoint
   render(
     <TestProviders>
       <GraphView
-        entityId="entity-id"
+        entityIds={['entity-id']}
         scopeId={scopeId}
-        entityName="entity-name"
+        label="entity-name"
         onShowEntity={jest.fn()}
         entryPoint={entryPoint}
       />
@@ -83,6 +83,32 @@ describe('<GraphView />', () => {
       expect.objectContaining({ mode: 'entity', entryPoint: 'entity_data_grid' })
     );
     expect(openGroupedPanel().props.onTelemetryEvent).toBe(mockOnTelemetryEvent);
+  });
+
+  it('draws the graph of a single entity', () => {
+    renderGraphView('some-flyout-scope', 'entity_flyout');
+
+    expect(jest.mocked(GraphVisualization).mock.calls[0][0]).toEqual(
+      expect.objectContaining({ entityIds: ['entity-id'] })
+    );
+  });
+
+  it('draws the graph of all the given entities', () => {
+    render(
+      <TestProviders>
+        <GraphView
+          entityIds={['entity-id', 'other-id']}
+          scopeId="some-flyout-scope"
+          label="Riskiest entities"
+          onShowEntity={jest.fn()}
+          entryPoint="overview_riskiest_entities"
+        />
+      </TestProviders>
+    );
+
+    expect(jest.mocked(GraphVisualization).mock.calls[0][0]).toEqual(
+      expect.objectContaining({ entityIds: ['entity-id', 'other-id'] })
+    );
   });
 
   it('does not fall back to an entry point when none is given', () => {

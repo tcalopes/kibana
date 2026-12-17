@@ -27,6 +27,7 @@ import { CRITICALITY_LEVEL_TITLE } from '../../asset_criticality/translations';
 import { EntityIconByType } from '../../entity_store/entity_icon_by_type';
 import { TruncatedBadgeList } from '../../../../flyout_v2/entity/shared/components/entity_source_value';
 import { ellipsisCss } from '../../home/entities_grid/components/cells/styles';
+import { hoverActionCss } from '../overview_row_styles';
 import { RiskScoreChangeCell } from '../../home/entities_grid/components/cells/risk_score_change_cell';
 import { RiskScoreCell } from '../../home/entities_table/risk_score_cell';
 
@@ -34,6 +35,17 @@ const INVESTIGATE_IN_TIMELINE = i18n.translate(
   'xpack.securitySolution.entityAnalytics.overview.riskiestEntities.investigateInTimeline',
   { defaultMessage: 'Investigate in timeline' }
 );
+
+const INVESTIGATE_IN_RISK_GRAPH = i18n.translate(
+  'xpack.securitySolution.entityAnalytics.overview.riskiestEntities.investigateInRiskGraph',
+  { defaultMessage: 'Investigate in risk graph' }
+);
+
+const getInvestigateEntityInRiskGraphLabel = (name: string) =>
+  i18n.translate('xpack.securitySolution.entityAnalytics.overview.riskiestEntities.investigateEntityInRiskGraph', {
+    defaultMessage: 'Investigate {name} in risk graph',
+    values: { name },
+  });
 
 const WATCHLISTS_OVERFLOW_TOOLTIP_TITLE = i18n.translate(
   'xpack.securitySolution.entityAnalytics.overview.riskiestEntities.watchlistsOverflowTitle',
@@ -84,6 +96,7 @@ interface RiskiestEntityRowProps {
   timeRange: TimeRange;
   onOpen: () => void;
   onInvestigateInTimeline?: () => void;
+  onOpenInGraph?: () => void;
 }
 
 export const RiskiestEntityRow: React.FC<RiskiestEntityRowProps> = ({
@@ -98,6 +111,7 @@ export const RiskiestEntityRow: React.FC<RiskiestEntityRowProps> = ({
   timeRange,
   onOpen,
   onInvestigateInTimeline,
+  onOpenInGraph,
 }) => {
   const { euiTheme } = useEuiTheme();
 
@@ -207,15 +221,7 @@ export const RiskiestEntityRow: React.FC<RiskiestEntityRowProps> = ({
       {onInvestigateInTimeline && (
         <EuiFlexItem
           grow={false}
-          css={css`
-            /* Takes room only while the row is hovered or focused */
-            display: none;
-            position: relative; /* stays above the stretched link */
-            li:hover &,
-            li:focus-within & {
-              display: flex;
-            }
-          `}
+          css={hoverActionCss}
         >
           <EuiToolTip content={INVESTIGATE_IN_TIMELINE} disableScreenReaderOutput>
             <EuiButtonIcon
@@ -227,6 +233,25 @@ export const RiskiestEntityRow: React.FC<RiskiestEntityRowProps> = ({
               `}
               aria-label={getInvestigateEntityLabel(name)}
               onClick={onInvestigateInTimeline}
+            />
+          </EuiToolTip>
+        </EuiFlexItem>
+      )}
+      {onOpenInGraph && (
+        <EuiFlexItem
+          grow={false}
+          css={hoverActionCss}
+        >
+          <EuiToolTip content={INVESTIGATE_IN_RISK_GRAPH} disableScreenReaderOutput>
+            <EuiButtonIcon
+              iconType="graphApp"
+              size="xs"
+              color="text"
+              css={css`
+                cursor: pointer;
+              `}
+              aria-label={getInvestigateEntityInRiskGraphLabel(name)}
+              onClick={onOpenInGraph}
             />
           </EuiToolTip>
         </EuiFlexItem>

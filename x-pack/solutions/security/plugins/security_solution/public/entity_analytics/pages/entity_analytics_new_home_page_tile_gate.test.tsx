@@ -1216,8 +1216,8 @@ describe('EntityAnalyticsNewHomePage: the open entity graph row action', () => {
 
     expect(mockOpenEntityGraphView).toHaveBeenCalledTimes(1);
     expect(mockOpenEntityGraphView).toHaveBeenCalledWith({
-      entityId: 'host:host-1',
-      entityName: 'host-1',
+      entityIds: ['host:host-1'],
+      label: 'host-1',
       scopeId: SCOPE_ID,
       entryPoint: 'entity_data_grid',
       onShowEntity: expect.any(Function),
