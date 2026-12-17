@@ -390,10 +390,11 @@ const EntityAnalyticsNewHomePageContent: React.FC<{
         const entity = getRowEntity(row);
         if (!entity) return;
         openEntityGraphView({
-          entityId: entity.entityId,
-          entityName: entity.entityName ?? '',
+          entityIds: [entity.entityId],
+          label: entity.entityName ?? '',
           scopeId,
           entryPoint: 'entity_data_grid',
+          mode: getEntityViewMode(rowsMode),
           onShowEntity: ({ engineType, entityId: relatedId, entityName: relatedName }) => {
             openEntityFlyout({
               engineType,
@@ -458,6 +459,7 @@ const EntityAnalyticsNewHomePageContent: React.FC<{
       openEntityGraphView,
       openEntityFlyout,
       reportAddToChat,
+      rowsMode,
       scopeId,
     ]
   );
