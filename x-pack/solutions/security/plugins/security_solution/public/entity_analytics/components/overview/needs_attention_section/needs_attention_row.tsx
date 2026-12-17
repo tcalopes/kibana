@@ -20,6 +20,7 @@ import { css } from '@emotion/react';
 import { i18n } from '@kbn/i18n';
 import type { LinkProps } from '@kbn/security-solution-navigation/links';
 
+import { aboveStretchedLinkCss, stretchedLinkCss } from '../overview_row_styles';
 import type { TimeRange } from '../../../../../common/entity_analytics/home/constants';
 import type { SignalCardData } from '../../home/needs_attention_tiles/data';
 import {
@@ -145,14 +146,7 @@ export const NeedsAttentionRow: React.FC<NeedsAttentionRowProps> = ({
                 href={href}
                 title={SHOW_IN_ALL_ENTITIES}
                 onClick={onClick}
-                // The link stretches over the whole item, so a click anywhere on it follows the link.
-                css={css`
-                  &::after {
-                    content: '';
-                    position: absolute;
-                    inset: 0;
-                  }
-                `}
+                css={stretchedLinkCss}
               >
                 {card.title}
               </EuiLink>
@@ -167,11 +161,13 @@ export const NeedsAttentionRow: React.FC<NeedsAttentionRowProps> = ({
         {status === 'ready' && (
           <EuiFlexItem
             grow={false}
-            css={css`
-              min-inline-size: ${euiTheme.size.xl};
-              text-align: end;
-              position: relative; /* stays above the stretched link, so its tooltip still works */
-            `}
+            css={[
+              aboveStretchedLinkCss,
+              css`
+                min-inline-size: ${euiTheme.size.xl};
+                text-align: end;
+              `,
+            ]}
           >
             <ChangeIndicator card={card} timeRange={timeRange} />
           </EuiFlexItem>
@@ -179,9 +175,7 @@ export const NeedsAttentionRow: React.FC<NeedsAttentionRowProps> = ({
         {status === 'unavailable' && card.countIssue && (
           <EuiFlexItem
             grow={false}
-            css={css`
-              position: relative; /* stays above the stretched link, so its tooltip still works */
-            `}
+            css={aboveStretchedLinkCss}
           >
             <IssueIndicator issue={card.countIssue} />
           </EuiFlexItem>
